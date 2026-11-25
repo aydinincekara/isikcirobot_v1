@@ -84,7 +84,7 @@
   }
   /* "Yardım iste": öğretmenin panelinde öğrencinin kartı işaretlenir. Öğretmen gelince ya da öğrenci vazgeçince kapanır. */
   function yardimDugmesi() {
-    var b = document.getElementById('sinifYardim'), goster = S.aktif && !S.ogretmen && !!kimlik();
+    var b = document.getElementById('sinifYardim'), goster = S.aktif && S.yardimVar && !S.ogretmen && !!kimlik();
     if (!b) {
       if (!goster) return;
       b = el('button', 'sinifchip'); b.id = 'sinifYardim'; b.type = 'button';
@@ -196,7 +196,7 @@
   }
   /* Öğrenci girmemişken (giriş ekranı ya da misafir): ses ayarı, herkese giden mesajlar ve komutlar */
   function cihazNabiz() {
-    if (S.ogretmen || kimlik()) return;
+    if (S.ogretmen || kimlik() || !S.numara) return;
     var v = { uygulama: UYG, cid: CID }; if (S.cihazSon != null) v.son = S.cihazSon;
     istek('cihaz', v, 6000).then(function (c) {
       c = c || {};
@@ -284,7 +284,8 @@
       if (!/^https?:$/.test(location.protocol) || /github\.io$/i.test(location.hostname)) return;
       istek('bilgi', null, 2500).then(function (b) {
         if (!b || b.sistem !== 'afi-sinif') return;
-        S.aktif = true; S.bilgi = b; S.kip = b.giris_kipi || 'serbest'; S.numara = (b.ozellikler || []).indexOf('numara') >= 0;
+        /* Yeni özellikler (numara, yardım, ses, komutlar) yalnızca afi sınıf 1.3 ve sonrasında; eski sunucu ya da istemciyle uygulama eskisi gibi çalışır */
+        S.aktif = true; S.bilgi = b; S.kip = b.giris_kipi || 'serbest'; S.numara = (b.ozellikler || []).indexOf('numara') >= 0; S.yardimVar = (b.ozellikler || []).indexOf('yardim') >= 0;
         rozet(b.rol !== 'istemci' || !!b.sunucu_bagli);
         istek('ben').then(function (k) {
           S.ogretmen = !!(k && k.ogretmen); a.ogretmenDegisti(S.ogretmen);
@@ -357,7 +358,7 @@
     },
     /* Bu bilgisayarda daha önce girenler (sunucudan): tarayıcı kayıtları silinse de öğrenci adını bulur */
     pcYenile: function () {
-      if (!S.aktif || S.ogretmen) return Promise.resolve();
+      if (!S.aktif || S.ogretmen || !S.numara) return Promise.resolve();
       return istek('bu-bilgisayar?uygulama=' + UYG, null, 5000).then(function (c) { S.pc = (c && c.ogrenciler) || []; }).catch(function () {});
     },
     pcListesi: function () { return S.aktif && !S.ogretmen && S.kip !== 'numara' ? S.pc : []; },
