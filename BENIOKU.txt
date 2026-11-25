@@ -26,6 +26,9 @@ Kurulum, internet, Python veya yönetici izni gerekmez.
 - Açılışta öğrenci adını seçer ya da yeni ad ekler. İlerleme o bilgisayarın tarayıcısında saklanır.
 - Başka bilgisayara geçerken Ayarlar > "İlerleme kodum" kısmındaki kodu not alır, yeni bilgisayarda
   "İlerleme kodum var" ile adını ve kodu yazar. Yıldızlar taşınır, dizdiği bloklar eski bilgisayarda kalır.
+- Baştan başlamak: Ayarlar > "Çalışmalarımı sil, baştan başla" (misafirde de çalışır, hesap gerekmez).
+- Misafir çalışması saklanmaz: pencere kapanınca ya da 10 dakika kullanılmayınca silinir.
+  Böylece sonraki öğrenci bir önceki misafirin bloklarını görmez.
 
 ROBOT VE SESLER
 - Yeni öğrenci eklerken 6 robottan biri seçilir (afi, Bıcır, Pati, Rover, Zıpzıp, Böcük).
@@ -43,8 +46,12 @@ SINIF SÜRÜMÜ (AĞDA, ÖĞRETMEN BİLGİSAYARINDA SUNUCU)
 - Öğretmen bilgisayarında afi-sunucu.exe çalışır; panelden öğrenciler canlı izlenir, mesaj gönderilir,
   güncellemeler tek tuşla yapılır. Öğrenciler tarayıcıda http://ÖĞRETMEN-PC:8000 adresini açar ya da
   bilgisayarlarına afi-istemci.exe kurulur (ağ yokken de çalışır, sunucuyu kendisi bulur).
-- Sınıfa bağlıyken üst şeritte "Sınıfa bağlı" yazar. İlerleme sunucuda tutulur: öğrenci başka bilgisayarda
-  aynı adı ve robotu seçince kaldığı yerden devam eder. "Çözümü yükle" yalnızca panele giriş yapmış öğretmende görünür.
+- Sınıfa bağlıyken üst şeritte "Sınıfa bağlı" yazar. İlerleme sunucuda tutulur. Öğretmen panelde sınıf
+  listesini hazırlar; her öğrencinin 4 haneli bir numarası olur. Öğrenci hangi bilgisayara oturursa otursun
+  numarasını yazıp kaldığı yerden devam eder. Tarayıcı kayıtları silinse bile "Bu bilgisayarda daha önce
+  girenler" listesi sunucudan gelir. "Çözümü yükle" yalnızca panele giriş yapmış öğretmende görünür.
+- Takılan öğrenci "Yardım iste"ye basar; öğretmen panelde görür. Öğretmen panelden sesleri kapatıp açabilir,
+  herkesin ekran düzenini sıfırlayabilir, misafir çalışmalarını ve bilgisayarlardaki ad listesini temizleyebilir.
 
 SENSÖR KÜTÜPHANESİ
 - Üstteki "Sensörler" düğmesi 15 gerçek sensörü anlatır: ne işe yarar, nasıl çalışır, Arduino Uno ve
@@ -55,6 +62,11 @@ YERLEŞİM VE GÖRÜNÜM
 - Paneller arasındaki dikey çizgileri sürükleyerek genişlikleri değiştirin; çift tık eski haline döndürür.
 - "Yerleşim" menüsü: Varsayılan, Geniş blok alanı, Kod karşılaştırma, Sunum (akıllı tahta).
   Kaydet düğmesi o anki düzeni "Kendi düzenim" olarak saklar.
+- Yanındaki ↺ (Sıfırla) düğmesi HER ŞEYİ varsayılana döndürür: sütun genişlikleri, katlanan bölümler,
+  blok alanı yüksekliği, yazı boyutu, blok yakınlaştırması, kod görünümü. (Ayarlar'da da var.)
+- Düzen her öğrenciye ayrıdır: bir öğrencinin düzeni, aynı bilgisayara sonra oturana geçmez.
+- Ctrl + tekerlek ve Ctrl +/- uygulamanın yazı boyutunu değiştirir; Ctrl + 0 eski haline getirir.
+  Tarayıcı yakınlaştırması %100 değilse üstte sarı uyarı çıkar: Ctrl ile 0'a birlikte basın.
 - Kod panelindeki menü: Sadece bloklar / Bloklar + Python / Bloklar + JavaScript / ikisi yan yana /
   Bloklar + Arduino (C++).
 

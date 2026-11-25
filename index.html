@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AFİ KOD</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="lib/fonts/fonts.css">
 <style>
 /* Layout: üst şerit (ad · ders ilerlemesi · araçlar) / altında üç sürüklenebilir sütun: sahne | bloklar | kod + açıklama */
 :root{
@@ -224,6 +222,12 @@ body[data-code="blocks"] #codePanel .panel-h{border-bottom:0}
 .linkbtn{background:none;border:0;color:var(--accent);font-weight:800;padding:0;text-align:left}
 .codeout{font-family:var(--f-mono);font-size:1.2rem;font-weight:600;letter-spacing:.08em;background:var(--code-bg);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;user-select:all;overflow-wrap:anywhere}
 .sep{height:1px;background:var(--line)}
+/* Sınıf modu: öğrenci numarasıyla giriş */
+.freebox{display:flex;flex-direction:column;gap:12px}
+.nobox{display:flex;flex-direction:column;gap:6px;background:var(--accent-soft);border:2px solid var(--accent);border-radius:14px;padding:12px 14px}
+.nobox label{font-family:var(--f-display);font-weight:600;font-size:1.05rem;color:var(--ink)}
+.nobox .noin{flex:1 1 140px;height:52px;font-family:var(--f-mono);font-size:1.6rem;font-weight:600;letter-spacing:.18em;text-align:center;background:var(--panel)}
+.nobox .btn{height:52px;padding:0 22px;font-size:1.05rem}
 
 /* Harita */
 .mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
@@ -352,6 +356,38 @@ body[data-sfold] canvas#stage{display:none}
 @media (min-width:1101px){
   #leftCol{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 }
+/* ---------- Ekrana sığan düzen (js/app.js: fitHeight) ----------
+   Blok alanı ve sütunlar pencerenin kalan yüksekliğini tam doldurur: sayfa aşağı yukarı kaymaz, Çalıştır düğmesi hep görünür.
+   --avail değerini uygulama, üst şeridin yüksekliğine göre hesaplar. */
+@media (min-width:761px){
+  body[data-fit]{padding-block:10px 10px}
+  body[data-fit] #leftCol{position:sticky;top:10px;max-height:var(--avail,calc(100vh - 20px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}
+  body[data-fit] #blocklyDiv{min-height:0;max-height:none}
+  body[data-fit] canvas#stage{margin-inline:auto}
+  body[data-fit] .status{min-height:4.1em}          /* iki satırlık yer hep ayrılı: mesaj uzayınca sahne zıplamaz */
+}
+@media (min-width:1101px){
+  body[data-fit] #rightCol{max-height:var(--avail,calc(100vh - 20px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+}
+/* Alçak ekranlar (1366x768 sınıf monitörleri): üst şerit tek satıra iner, sahneye yer kalır */
+@media (min-width:1101px) and (max-height:820px){
+  .top{gap:6px 12px}
+  .brandbot{width:38px;height:38px}
+  .logo-word{font-size:1.6rem}
+  .tagline>span:first-child{display:none}
+  .tools .iconbtn>span{display:none}
+  .layoutgrp label{display:none}
+  #layoutSel{max-width:132px}
+  .lessonbar{flex-basis:300px}
+  .tools{gap:6px}
+  .task{padding:10px 12px;gap:6px}
+  .stage-wrap{padding:10px;gap:8px}
+}
+.chip{max-width:180px}
+.iconbtn.resetlay svg{width:20px;height:20px}
+#readBtn.locked{opacity:.45}
+.zoombar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);
+  background:var(--lamp-soft);border:2px solid var(--lamp);color:var(--ink);border-radius:14px;padding:10px 14px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .boardwrap{display:inline-flex;align-items:center;gap:8px}
 .btn-play{background:var(--lamp);color:#1A2230} .btn-play[data-on]{background:var(--bad);color:#fff}
 /* Logo */
@@ -407,11 +443,12 @@ body[data-sfold] canvas#stage{display:none}
     </nav>
 
     <div class="tools">
-      <button class="iconbtn" id="mapBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="map"></span></button>
-      <button class="iconbtn" id="sensorBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span data-t="sensors"></span></button>
+      <button class="iconbtn" id="mapBtn" data-t-title="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="map"></span></button>
+      <button class="iconbtn" id="sensorBtn" data-t-title="sensors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><span data-t="sensors"></span></button>
       <div class="layoutgrp">
         <label for="layoutSel" data-t="layout"></label>
         <select class="sel" id="layoutSel"></select>
+        <button class="iconbtn round resetlay" id="resetLayoutBtn" data-t-title="resetLayoutTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></button>
         <button class="iconbtn round" id="saveLayoutBtn" data-t-title="saveLayout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></svg></button>
       </div>
       <button class="iconbtn round" id="settingsBtn" data-t-title="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19.26 9.75 L22.02 10.07 L22.02 13.93 L19.26 14.25 L18.72 15.55 L20.44 17.72 L17.72 20.44 L15.55 18.72 L14.25 19.26 L13.93 22.02 L10.07 22.02 L9.75 19.26 L8.45 18.72 L6.28 20.44 L3.56 17.72 L5.28 15.55 L4.74 14.25 L1.98 13.93 L1.98 10.07 L4.74 9.75 L5.28 8.45 L3.56 6.28 L6.28 3.56 L8.45 5.28 L9.75 4.74 L10.07 1.98 L13.93 1.98 L14.25 4.74 L15.55 5.28 L17.72 3.56 L20.44 6.28 L18.72 8.45Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
@@ -423,7 +460,7 @@ body[data-sfold] canvas#stage{display:none}
   <main class="main" id="main">
     <section class="col" id="leftCol">
       <div class="rail" id="railL"><button class="railbtn" id="openL" type="button" data-t-title="expandL"></button><button class="railbtn run" id="railRun" type="button" data-t-title="run"></button><span class="railtxt" data-t="railLeft"></span></div>
-      <div class="panel task">
+      <div class="panel task" id="taskCard">
         <div class="rowtop">
           <span class="concept" id="concept"></span>
           <div class="mini">
@@ -497,8 +534,15 @@ body[data-sfold] canvas#stage{display:none}
 <div class="modal" id="profileModal" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
     <div class="row" style="justify-content:space-between"><h2 id="pmTitle"><span data-ic="users"></span><span data-t="who"></span></h2><button class="btn btn-ghost btn-small" id="profClose" type="button" data-t="close"></button></div>
-    <p data-t="whoHelp"></p>
+    <p id="whoHelp" data-t="whoHelp"></p>
+    <form class="nobox" id="noForm" hidden autocomplete="off">
+      <label for="noIn" data-t="noLabel"></label>
+      <div class="row"><input class="input noin" id="noIn" inputmode="numeric" maxlength="8" data-t-ph="noPh"><button class="btn btn-primary" id="noBtn" type="submit" data-t="noEnter"></button></div>
+      <p class="err" id="noErr" hidden></p>
+    </form>
+    <div class="freebox" id="freeBox">
     <div class="plist" id="plist"></div>
+    <div class="freebox" id="pcBox" hidden><div class="eyebrow" data-t="onThisPc"></div><div class="plist" id="pcList"></div></div>
     <div class="confirm" id="delConfirm" hidden><p id="delText"></p><div class="row"><button class="btn btn-ghost btn-small" id="delNo" data-t="no"></button><button class="btn btn-small" style="background:var(--bad);color:#fff" id="delYes" data-t="yes"></button></div></div>
     <div class="eyebrow" data-t="pickRobot"></div>
     <div class="robopick" id="roboPick" role="radiogroup"></div>
@@ -507,10 +551,7 @@ body[data-sfold] canvas#stage{display:none}
       <button class="btn btn-primary btn-small" type="submit" data-t="add"></button>
     </form>
     <p class="err" id="addErr" hidden></p>
-    <div class="row" style="justify-content:space-between">
-      <button class="linkbtn" id="guestBtn" data-t="guest"></button>
-      <button class="linkbtn" id="manageBtn" data-t="manage"></button>
-    </div>
+    <div class="row" style="justify-content:flex-end"><button class="linkbtn" id="manageBtn" data-t="manage"></button></div>
     <div class="sep"></div>
     <button class="linkbtn" id="haveCodeBtn" data-t="haveCode"></button>
     <form id="codeForm" class="row" hidden autocomplete="off">
@@ -519,6 +560,8 @@ body[data-sfold] canvas#stage{display:none}
       <button class="btn btn-primary btn-small" type="submit" data-t="codeContinue" style="align-self:flex-end"></button>
       <p class="err" id="codeErr" hidden style="flex-basis:100%"></p>
     </form>
+    </div>
+    <div class="row" style="align-items:baseline;gap:6px 12px"><button class="linkbtn" id="guestBtn" data-t="guest"></button><span class="note" data-t="guestNote"></span></div>
   </div>
 </div>
 
@@ -542,10 +585,18 @@ body[data-sfold] canvas#stage{display:none}
       <div class="field"><label for="themeSel" data-t="theme"></label><select class="sel" id="themeSel"></select></div>
       <div class="field"><label for="soundSel" data-t="sounds"></label><select class="sel" id="soundSel"></select></div>
     </div>
+    <p class="note" id="soundNote" hidden data-t="soundLocked"></p>
+    <div class="row"><button class="btn btn-ghost" id="resetLayoutBtn2" data-t="resetLayoutLong"></button></div>
     <div class="sep"></div>
     <div class="eyebrow" data-t="myRobot"></div>
     <div class="robopick" id="roboPickSet" role="radiogroup"></div>
     <div class="sep"></div>
+    <div class="freebox" id="myNoBox" hidden>
+      <div class="eyebrow" data-t="myNo"></div>
+      <div class="codeout" id="myNo" style="font-size:1.6rem;letter-spacing:.18em"></div>
+      <p data-t="myNoHelp"></p>
+      <div class="sep"></div>
+    </div>
     <div class="eyebrow" data-t="progressCode"></div>
     <div class="codeout" id="myCode"></div>
     <p data-t="progressHelp"></p>
@@ -555,6 +606,11 @@ body[data-sfold] canvas#stage{display:none}
       <button class="btn btn-primary btn-small" type="submit" data-t="load" style="align-self:flex-end"></button>
     </form>
     <p class="err" id="mergeMsg" hidden></p>
+    <div class="sep"></div>
+    <div class="eyebrow" data-t="startOver"></div>
+    <p data-t="startOverHelp"></p>
+    <div class="row"><button class="btn btn-ghost" id="restartBtn" data-t="startOverBtn"></button></div>
+    <div class="confirm" id="restartConfirm" hidden><p data-t="startOverSure"></p><div class="row"><button class="btn btn-ghost btn-small" id="restartNo" data-t="no"></button><button class="btn btn-small" style="background:var(--bad);color:#fff" id="restartYes" data-t="startOverYes"></button></div></div>
     <div class="sep"></div>
     <button class="btn btn-ghost" id="switchBtn" data-t="switchProfile"></button>
   </div>
@@ -596,6 +652,7 @@ body[data-sfold] canvas#stage{display:none}
   </div>
 </div>
 
+<div class="zoombar" id="zoomBar" hidden role="status"><span id="zoomText"></span><button class="btn btn-ghost btn-small" id="zoomClose" data-t="close"></button></div>
 <script src="lib/blockly_compressed.js"></script>
 <script src="lib/blocks_compressed.js"></script>
 <script src="lib/javascript_compressed.js"></script>
@@ -604,29 +661,29 @@ body[data-sfold] canvas#stage{display:none}
 <script>window.BLOCKLY_MSG = { en: Object.assign({}, Blockly.Msg) };</script>
 <script src="lib/msg/tr.js"></script>
 <script>window.BLOCKLY_MSG.tr = Object.assign({}, Blockly.Msg);</script>
-<script src="js/version.js?v=2.4"></script>
-<script src="js/engine.js?v=2.4"></script>
-<script src="js/i18n.js?v=2.4"></script>
-<script src="js/i18n-home.js?v=2.4"></script>
-<script src="js/i18n-py.js?v=2.4"></script>
-<script src="js/blocks.js?v=2.4"></script>
-<script src="js/home.js?v=2.4"></script>
-<script src="js/home-blocks.js?v=2.4"></script>
-<script src="js/kind-turtle.js?v=2.4"></script>
-<script src="js/kind-game.js?v=2.4"></script>
-<script src="js/kind-ai.js?v=2.4"></script>
-<script src="js/levels.js?v=2.4"></script>
-<script src="js/levels-extra.js?v=2.4"></script>
-<script src="js/levels-home.js?v=2.4"></script>
-<script src="js/levels-py.js?v=2.4"></script>
-<script src="js/icons.js?v=2.4"></script>
-<script src="js/robots.js?v=2.4"></script>
-<script src="js/sensors.js?v=2.4"></script>
-<script src="js/sensor-ui.js?v=2.4"></script>
-<script src="js/sounds.js?v=2.4"></script>
-<script src="js/home-scene.js?v=2.4"></script>
-<script src="js/sinif.js?v=2.4"></script>
-<script src="js/app.js?v=2.4"></script>
+<script src="js/version.js?v=2.5"></script>
+<script src="js/engine.js?v=2.5"></script>
+<script src="js/i18n.js?v=2.5"></script>
+<script src="js/i18n-home.js?v=2.5"></script>
+<script src="js/i18n-py.js?v=2.5"></script>
+<script src="js/blocks.js?v=2.5"></script>
+<script src="js/home.js?v=2.5"></script>
+<script src="js/home-blocks.js?v=2.5"></script>
+<script src="js/kind-turtle.js?v=2.5"></script>
+<script src="js/kind-game.js?v=2.5"></script>
+<script src="js/kind-ai.js?v=2.5"></script>
+<script src="js/levels.js?v=2.5"></script>
+<script src="js/levels-extra.js?v=2.5"></script>
+<script src="js/levels-home.js?v=2.5"></script>
+<script src="js/levels-py.js?v=2.5"></script>
+<script src="js/icons.js?v=2.5"></script>
+<script src="js/robots.js?v=2.5"></script>
+<script src="js/sensors.js?v=2.5"></script>
+<script src="js/sensor-ui.js?v=2.5"></script>
+<script src="js/sounds.js?v=2.5"></script>
+<script src="js/home-scene.js?v=2.5"></script>
+<script src="js/sinif.js?v=2.5"></script>
+<script src="js/app.js?v=2.5"></script>
 
 </body>
 </html>
