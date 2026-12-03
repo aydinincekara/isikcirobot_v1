@@ -22,6 +22,13 @@ test edilir; alttaki zaman çizelgesinde beklenen (açık mavi) ve programın ya
    Başka bir programla açılırsa: sağ tık > Birlikte aç > Google Chrome veya Microsoft Edge.
 Kurulum, internet, Python veya yönetici izni gerekmez.
 
+TEK DOSYALIK WINDOWS PROGRAMI (afi-kod.exe)
+- https://github.com/aydinincekara/isikcirobot_offline/releases/latest adresinden afi-kod.exe indirilir.
+- Çift tıklanır; AFİ KOD adres çubuğu olmayan bir pencerede açılır. Pencere kapanınca program da kapanır.
+- Kurulum, internet, Python veya yönetici izni gerekmez. Kayıtlar: %LOCALAPPDATA%\afikod
+- USB'de taşımak için exe'nin yanına "afi-kod-veri" adlı boş bir klasör açın; kayıtlar orada tutulur.
+- Windows "kişisel bilgisayarınızı korudu" derse: Ek bilgi > Yine de çalıştır (program imzasızdır).
+
 ÖĞRENCİ PROFİLLERİ
 - Açılışta öğrenci adını seçer ya da yeni ad ekler. İlerleme o bilgisayarın tarayıcısında saklanır.
 - Başka bilgisayara geçerken Ayarlar > "İlerleme kodum" kısmındaki kodu not alır, yeni bilgisayarda

@@ -266,12 +266,15 @@
       var other = bd.parentNode.offsetHeight - bd.offsetHeight;
       bd.style.maxHeight = 'none';
       bd.style.height = (l.bh || Math.max(260, avail - other)) + 'px';
-      /* sahne: sol sütunun geri kalanı (görev, düğmeler, durum) sığacak kadar küçülür, en az 150 px */
+      /* sahne: sol sütunun genişliğini izler (panel genişleyince büyür). Yalnızca sahne, üst çubuğu ve Çalıştır satırıyla
+         birlikte ekran yüksekliğini aşacaksa sınırlanır. Görev metni ve durum satırı için sol sütun kendi içinde kayar;
+         Çalıştır satırı sütunun altına yapışık olduğu için hep görünür. */
       cv.style.maxWidth = '';
       if (!l.lc && !l.sf && cv.offsetWidth) {
-        var col = $('leftCol'), oran = cv.offsetHeight / cv.offsetWidth, digerleri = col.scrollHeight - cv.offsetHeight;
-        var w = Math.floor((avail - digerleri - 2) / (oran || 1));
-        if (w < cv.offsetWidth) cv.style.maxWidth = Math.max(150, w) + 'px';
+        var oran = cv.offsetHeight / cv.offsetWidth || 1, wrap = cv.parentNode, bar = wrap.querySelector('.stagebar'), ctl = wrap.querySelector('.runrow');
+        var gerekli = (bar ? bar.offsetHeight : 0) + (ctl ? ctl.offsetHeight : 0) + 50;
+        var w = Math.floor((avail - gerekli) / oran);
+        if (w < cv.offsetWidth) cv.style.maxWidth = Math.max(200, w) + 'px';
       }
     } finally { fitBusy = false; }
   }
@@ -446,6 +449,61 @@
     savePdata();
   }
   function saveWsSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(saveWs, 400); }
+  /* ---------- Boş yuvalar ----------
+     Bir bloğun değer yuvası (ör. karşılaştırmanın sol tarafı, "eğer" bloğunun koşulu) boş kalırsa Blockly o yuvayı
+     sessizce 0 sayar ve program yanlış çalışır. Öğrenci de yuvaya yazı yazmaya çalışıp yazamaz. Bu yüzden:
+     - boş yuvalı blokta uyarı işareti çıkar (tıklayınca ne yapılacağı yazar),
+     - Çalıştır'a basınca boş yuva varsa program çalışmaz; blok vurgulanır ve oraya hangi bloğun sürükleneceği yazılır. */
+  function blokAdi(b) { return b.toString().replace(/\s*▾/g, '').replace(/[\u200e\u200f]/g, '').replace(/\s+/g, ' ').trim(); }
+  function yuvaAdi(b, inp) {
+    if (b.type === 'logic_compare') return t(inp.name === 'A' ? 'slotLeft' : 'slotRight');
+    if (/^IF\d+$/.test(inp.name)) return t('slotCond');
+    return t('slotGeneric');
+  }
+  function yuvaAdaylari(inp) {
+    var fl = ws.getFlyout && ws.getFlyout(); if (!fl) return [];
+    var ck = ws.connectionChecker, ic = inp.connection.getCheck();
+    var aday = fl.getWorkspace().getTopBlocks(false).filter(function (c) { return c.outputConnection && ck.doTypeChecks(inp.connection, c.outputConnection); });
+    var tam = aday.filter(function (c) {
+      var oc = c.outputConnection.getCheck();
+      /* koşul yuvası gibi türü belli yuvalarda tam uyan bloklar (karşılaştırma vb.); türsüz yuvada (karşılaştırmanın iki yanı)
+         doğru/yanlış veren bloklar önerilmez, sayı veren bloklar (sensör, değişken) önerilir */
+      return ic ? (oc && oc.some(function (x) { return ic.indexOf(x) >= 0; })) : !(oc && oc.indexOf('Boolean') >= 0);
+    });
+    if (tam.length) aday = tam;
+    var adlar = [];
+    aday.forEach(function (c) { var a = blokAdi(c); if (/\?/.test(a)) a = blokTurAdi(c); if (a && adlar.indexOf(a) < 0) adlar.push(a); });      /* "? < 20" yerine "karşılaştırma" */
+    return adlar.slice(0, 3);
+  }
+  function bosYuvalar() {
+    var out = [];
+    ws.getAllBlocks(true).forEach(function (b) {
+      if (b.isShadow() || (b.isEnabled && !b.isEnabled())) return;
+      b.inputList.forEach(function (inp) {
+        if (inp.type === B.inputs.inputTypes.VALUE && inp.connection && !inp.connection.targetBlock() && inp.isVisible()) out.push({ b: b, inp: inp });
+      });
+    });
+    return out;
+  }
+  function blokTurAdi(b) { var info = (T[S.lang].info || {})[b.type] || (T.tr.info || {})[b.type]; return info && info.name ? info.name : blokAdi(b); }
+  function uyariMetni(b) { try { var ic = b.getIcon(B.icons.IconType.WARNING); return ic ? ic.getText() : null; } catch (e) { return null; } }
+  function yuvaMesaji(y, kisa) {
+    var ad = yuvaAdaylari(y.inp), oner = ad.length ? t('st_emptySlotTry', { a: ad.map(function (x) { return '"' + x + '"'; }).join(t('orWord')) }) : '';
+    return (kisa ? t('warnEmptySlot', { yuva: yuvaAdi(y.b, y.inp) }) : t('st_emptySlot', { blok: blokTurAdi(y.b), yuva: yuvaAdi(y.b, y.inp) })) + ' ' + oner + ' ' + t('st_emptySlotNoType');
+  }
+  var uyariZaman = null;
+  function yuvaUyarilari() {
+    clearTimeout(uyariZaman);
+    uyariZaman = setTimeout(function () {
+      if (!ws || dragActive) return;
+      var bos = {}; bosYuvalar().forEach(function (y) { if (!bos[y.b.id]) bos[y.b.id] = y; });
+      ws.getAllBlocks(false).forEach(function (b) {
+        if (b.isShadow()) return;
+        var y = bos[b.id], metin = y ? yuvaMesaji(y, true) : null;
+        if ((uyariMetni(b) || null) !== metin) { try { b.setWarningText(metin, 'bosyuva'); } catch (e) {} }
+      });
+    }, 350);
+  }
   function onWsChange(e) {
     if (e.type === B.Events.BLOCK_DRAG) onDrag(!!e.isStart);
     if (e.type === B.Events.BLOCK_DELETE && (dragActive || Date.now() - dragEnd < 400)) SND.play('trash');
@@ -457,6 +515,7 @@
       return;
     }
     if (S.failBlock) { ws.highlightBlock(null); S.failBlock = null; }
+    yuvaUyarilari();
     updateCode();
     if (!S.running) saveWsSoon();
     if (window.SINIF) SINIF.calismaDegisti();
@@ -1036,9 +1095,25 @@
     setStatus(t(kd.successKey || 'st_success', { m: out.results.length }), 'ok');
     openWin(n, stars, st.max, had);
   }
+  /* Çalıştır'a basınca sahne sol sütunda görünür alana kaydırılır (görev metni uzunsa sahne aşağıda kalmasın) */
+  function sahneyiGoster() {
+    var col = $('leftCol');
+    if (!col || !document.body.hasAttribute('data-fit') || settings.layout.sf || settings.layout.lc) return;
+    var c = cv.getBoundingClientRect(), k = col.getBoundingClientRect(), alt = ($('runBtn').closest('.runrow') || {}).offsetHeight || 0;
+    if (c.top < k.top || c.bottom > k.bottom - alt) col.scrollTop += (c.top - k.top) - 8;
+  }
   async function run() {
     if (S.running) { S.cancel = true; return; }
+    sahneyiGoster();
     stopLive();
+    var bos = bosYuvalar();
+    if (bos.length) {
+      var y = bos[0];
+      ws.highlightBlock(y.b.id); S.failBlock = y.b.id;
+      try { y.b.select(); } catch (e) {}
+      setStatus(yuvaMesaji(y), 'bad'); failFx();      /* öğretmen panelinde "en sık hatalar"da da görünür */
+      return;
+    }
     if (kindOf(STEPS[S.gi].st)) return runKind(kindOf(STEPS[S.gi].st));
     if (isHome(STEPS[S.gi].st)) return runHome();
     var tops = ws.getTopBlocks(false).filter(function (b) { return !b.isShadow(); });
@@ -1459,5 +1534,6 @@
     },
     ogretmenDegisti: function () { if (S.checkTeacher) S.checkTeacher(); }
   });
-  window.__isikci = { S: S, STEPS: STEPS, goStep: goStep, setLang: setLang, chooseLayout: chooseLayout, settings: settings, run: run, ws: function () { return ws; } };
+  window.__isikci = { S: S, STEPS: STEPS, goStep: goStep, setLang: setLang, chooseLayout: chooseLayout, settings: settings, run: run, ws: function () { return ws; },
+    applyLayout: applyLayout, resetLayout: resetLayout, fitHeight: fitHeight, draw: function () { draw(); } };      /* testler için */
 })();

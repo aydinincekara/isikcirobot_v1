@@ -5,6 +5,7 @@
 - **Uygulama:** https://aydinincekara.github.io/isikcirobot_v1/
 - **Öğretmen modu:** https://aydinincekara.github.io/isikcirobot_v1/#ogretmen
 - **Sınıf sürümü (öğretmen sunucusu + öğrenci istemcisi):** https://aydinincekara.github.io/isikcirobot_offline/
+- **Kurulumsuz Windows programı (afi-kod.exe, sunucusuz, ev/USB):** [Releases sayfası](https://github.com/aydinincekara/isikcirobot_offline/releases/latest)
 - **Kılavuz (Word):** [afi-kod-kilavuz.docx](afi-kod-kilavuz.docx) — proje bilgisi, yapılanlar, sıfırdan kurulum, kullanım ve teknik yapı
 
 Ev robotu afi, Deniz'in ailesinin evini adım adım akıllı hale getirir. **15 bölüm, 350 adım**. Bölüm 1–10'da Başlangıç, Orta ve Zor düzeyleri (10'ar adım), Bölüm 11–15'te Başlangıç düzeyi (10'ar adım):

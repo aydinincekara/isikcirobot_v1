@@ -364,6 +364,8 @@ body[data-sfold] canvas#stage{display:none}
   body[data-fit] #leftCol{position:sticky;top:10px;max-height:var(--avail,calc(100vh - 20px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-gutter:stable}
   body[data-fit] #blocklyDiv{min-height:0;max-height:none}
   body[data-fit] canvas#stage{margin-inline:auto}
+  /* Çalıştır / Duraklat / Sıfırla satırı sol sütunun altına yapışır: sahne büyük olsa da hep görünür */
+  body[data-fit] .runrow{position:sticky;bottom:0;z-index:3;background:var(--panel);margin-inline:-4px;padding:6px 4px;border-radius:12px;box-shadow:0 -8px 12px -8px rgba(0,0,0,.18)}
   body[data-fit] .status{min-height:4.1em}          /* iki satırlık yer hep ayrılı: mesaj uzayınca sahne zıplamaz */
 }
 @media (min-width:1101px){
@@ -481,7 +483,7 @@ body[data-sfold] canvas#stage{display:none}
       <div class="panel stage-wrap">
         <div class="stagebar"><span class="eyebrow" data-t="stageTitle"></span><button class="minibtn fold" id="foldStage" type="button" aria-expanded="true"></button></div>
         <canvas id="stage" width="600" height="600"></canvas>
-        <div class="controls">
+        <div class="controls runrow">
           <button class="btn btn-run" id="runBtn" data-mode="run"></button>
           <button class="btn btn-ghost" id="pauseBtn" disabled></button>
           <button class="btn btn-ghost" id="resetBtn"></button>
@@ -661,29 +663,29 @@ body[data-sfold] canvas#stage{display:none}
 <script>window.BLOCKLY_MSG = { en: Object.assign({}, Blockly.Msg) };</script>
 <script src="lib/msg/tr.js"></script>
 <script>window.BLOCKLY_MSG.tr = Object.assign({}, Blockly.Msg);</script>
-<script src="js/version.js?v=2.5"></script>
-<script src="js/engine.js?v=2.5"></script>
-<script src="js/i18n.js?v=2.5"></script>
-<script src="js/i18n-home.js?v=2.5"></script>
-<script src="js/i18n-py.js?v=2.5"></script>
-<script src="js/blocks.js?v=2.5"></script>
-<script src="js/home.js?v=2.5"></script>
-<script src="js/home-blocks.js?v=2.5"></script>
-<script src="js/kind-turtle.js?v=2.5"></script>
-<script src="js/kind-game.js?v=2.5"></script>
-<script src="js/kind-ai.js?v=2.5"></script>
-<script src="js/levels.js?v=2.5"></script>
-<script src="js/levels-extra.js?v=2.5"></script>
-<script src="js/levels-home.js?v=2.5"></script>
-<script src="js/levels-py.js?v=2.5"></script>
-<script src="js/icons.js?v=2.5"></script>
-<script src="js/robots.js?v=2.5"></script>
-<script src="js/sensors.js?v=2.5"></script>
-<script src="js/sensor-ui.js?v=2.5"></script>
-<script src="js/sounds.js?v=2.5"></script>
-<script src="js/home-scene.js?v=2.5"></script>
-<script src="js/sinif.js?v=2.5"></script>
-<script src="js/app.js?v=2.5"></script>
+<script src="js/version.js?v=2.6"></script>
+<script src="js/engine.js?v=2.6"></script>
+<script src="js/i18n.js?v=2.6"></script>
+<script src="js/i18n-home.js?v=2.6"></script>
+<script src="js/i18n-py.js?v=2.6"></script>
+<script src="js/blocks.js?v=2.6"></script>
+<script src="js/home.js?v=2.6"></script>
+<script src="js/home-blocks.js?v=2.6"></script>
+<script src="js/kind-turtle.js?v=2.6"></script>
+<script src="js/kind-game.js?v=2.6"></script>
+<script src="js/kind-ai.js?v=2.6"></script>
+<script src="js/levels.js?v=2.6"></script>
+<script src="js/levels-extra.js?v=2.6"></script>
+<script src="js/levels-home.js?v=2.6"></script>
+<script src="js/levels-py.js?v=2.6"></script>
+<script src="js/icons.js?v=2.6"></script>
+<script src="js/robots.js?v=2.6"></script>
+<script src="js/sensors.js?v=2.6"></script>
+<script src="js/sensor-ui.js?v=2.6"></script>
+<script src="js/sounds.js?v=2.6"></script>
+<script src="js/home-scene.js?v=2.6"></script>
+<script src="js/sinif.js?v=2.6"></script>
+<script src="js/app.js?v=2.6"></script>
 
 </body>
 </html>
